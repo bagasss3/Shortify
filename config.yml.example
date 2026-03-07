@@ -1,0 +1,26 @@
+env: "development"
+port: "8000"
+database:
+  host: "localhost:5432"
+  database: "shortify"
+  username: "xxxxx"
+  password: "xxxxx"
+  maxIdleConns: 5
+  maxOpenConns: 20
+  connMaxLifeTime: "1h"
+  connMaxIdleTime: "10m"
+redis:
+  workerBrokerHost: "redis://:xxxxxx@localhost:6379/4"
+  host: "localhost:6379"
+  db: 10
+  exp: "5m"
+  password: "Jordyaja1234"
+paseto:
+  key: "12345678901234567890123456789012"  # Must be exactly 32 characters
+  access_token_duration: "15m"   # Access token validity (15 minutes)
+  refresh_token_duration: "168h" # Refresh token validity (7 days)
+worker:
+  namespace: "test"
+  concurrency: 10
+  retryAttempts: 3
+disable_caching: false
