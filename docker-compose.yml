@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shortify-app
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - DATABASE_HOST=postgres:5432
+      - DATABASE_DATABASE=shortify
+      - DATABASE_USERNAME=shortify
+      - DATABASE_PASSWORD=shortify123
+      - REDIS_HOST=redis:6379
+      - REDIS_PASSWORD=redis123
+      - REDIS_DB=0
+      - PASETO_KEY=12345678901234567890123456789012
+      - PASETO_ACCESS_TOKEN_DURATION=15m
+      - PASETO_REFRESH_TOKEN_DURATION=168h
+      - DISABLE_CACHING=false
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - shortify-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: shortify-postgres
+    environment:
+      - POSTGRES_USER=shortify
+      - POSTGRES_PASSWORD=shortify123
+      - POSTGRES_DB=shortify
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migration:/docker-entrypoint-initdb.d
+    networks:
+      - shortify-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shortify -d shortify"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: shortify-redis
+    command: redis-server --requirepass redis123
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - shortify-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis123", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  shortify-network:
+    driver: bridge
